@@ -30,7 +30,9 @@ Rapid-jump retest finding: the page immediately displayed the preloaded terminal
 ## GitHub Delivery
 
 - [x] Inspect the local Git state and existing remote configuration.
-- [ ] Commit the latest verified project state and push it to GitHub.
-- [ ] Confirm the remote repository and commit are available.
+- [x] Commit the latest verified project state and push it to GitHub.
+- [x] Confirm the remote repository and commit are available.
 
 Repository finding: the project is on `main` with only the managed project remote configured; no GitHub remote is currently attached.
+
+GitHub delivery finding: the private repository `V3DANT-lab/socialo-frame-scroll` now tracks the `main` branch at commit `02596b0`.
