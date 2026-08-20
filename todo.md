@@ -26,3 +26,11 @@ Fix applied: sparse anchor frames now remain preloaded across the full sequence,
 Retest setup finding: after reloading the revised page, the first frame and sequence index both initialized correctly at 001 before the rapid-jump check.
 
 Rapid-jump retest finding: the page immediately displayed the preloaded terminal anchor near the final state, then settled at frame **256 / 256** with the final visual fully resolved.
+
+## GitHub Delivery
+
+- [x] Inspect the local Git state and existing remote configuration.
+- [ ] Commit the latest verified project state and push it to GitHub.
+- [ ] Confirm the remote repository and commit are available.
+
+Repository finding: the project is on `main` with only the managed project remote configured; no GitHub remote is currently attached.
