@@ -20,6 +20,9 @@ const navSections = [
   { id: "start", label: "Start plan" },
 ];
 
+const KEYFRAME_INTERVAL = 12;
+const isAnchorFrame = (frame: number) => frame % KEYFRAME_INTERVAL === 0 || frame === TOTAL_FRAMES - 1;
+
 function drawCover(ctx: CanvasRenderingContext2D, image: HTMLImageElement, width: number, height: number) {
   const imageRatio = image.naturalWidth / image.naturalHeight;
   const canvasRatio = width / height;
@@ -83,6 +86,7 @@ export default function Home() {
       if (imageCache.current.has(boundedFrame)) return;
       const image = new Image();
       image.decoding = "async";
+      image.fetchPriority = Math.abs(boundedFrame - Math.round(targetFrame.current)) < 10 ? "high" : "auto";
       image.src = frameUrls[boundedFrame];
       image.onload = () => {
         if (boundedFrame === Math.round(currentFrame.current) || lastDrawnFrame.current === -1) {
@@ -92,13 +96,18 @@ export default function Home() {
       imageCache.current.set(boundedFrame, image);
     };
 
+    const preloadAnchorFrames = () => {
+      for (let frame = 0; frame < TOTAL_FRAMES; frame += KEYFRAME_INTERVAL) cacheFrame(frame);
+      cacheFrame(TOTAL_FRAMES - 1);
+    };
+
     const preloadWindow = (center: number, direction = 1) => {
       const lead = direction >= 0 ? 96 : 38;
       const trail = direction >= 0 ? 38 : 96;
       for (let index = center - trail; index <= center + lead; index += 1) cacheFrame(index);
 
       imageCache.current.forEach((image, key) => {
-        if (key < center - 118 || key > center + 124) {
+        if (!isAnchorFrame(key) && (key < center - 118 || key > center + 124)) {
           image.src = "";
           imageCache.current.delete(key);
         }
@@ -135,7 +144,9 @@ export default function Home() {
       const catchUp = distance > 54 ? 0.8 : distance > 24 ? 0.66 : distance > 8 ? 0.54 : 0.44;
       currentFrame.current = reducedMotion
         ? 80
-        : currentFrame.current + (targetFrame.current - currentFrame.current) * catchUp;
+        : distance > 72
+          ? targetFrame.current
+          : currentFrame.current + (targetFrame.current - currentFrame.current) * catchUp;
       const requestedFrame = Math.round(currentFrame.current);
       const selection = nearestReadyImage(requestedFrame);
       if (selection && selection.frame !== lastDrawnFrame.current) {
@@ -155,7 +166,8 @@ export default function Home() {
     };
 
     resizeCanvas();
-    for (let index = 0; index < 24; index += 1) cacheFrame(index);
+    preloadAnchorFrames();
+    for (let index = 0; index < 32; index += 1) cacheFrame(index);
     preloadWindow(0);
     updateTargetFromScroll();
     renderFrame();
