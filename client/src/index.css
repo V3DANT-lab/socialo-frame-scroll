@@ -228,15 +228,20 @@ button { font: inherit; }
 .glass-nav::before, .glass-nav::after, .ghost-panel::before, .ghost-panel::after { content: ""; position: absolute; pointer-events: none; }
 .glass-nav::before { z-index: -1; inset: 1px; border-radius: inherit; background: radial-gradient(42% 130% at 2% 0%, rgba(255,255,255,0.27), transparent 58%), radial-gradient(58% 150% at 100% 110%, rgba(167,139,250,0.26), transparent 60%), linear-gradient(90deg, transparent, rgba(65,239,225,0.05), transparent); }
 .glass-nav::after { top: 0; left: 7%; width: 42%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.82), rgba(167,139,250,0.7), rgba(65,239,225,0.32), transparent); box-shadow: 0 0 14px rgba(208, 199, 255, 0.62); }
+.glass-nav > :not(.nav-lens-flash) { position: relative; z-index: 1; }
+.nav-lens-flash { position: absolute; top: 5px; bottom: 5px; left: 8%; z-index: 0; width: 130px; border: 1px solid rgba(229,222,255,0.48); border-radius: 999px; background: radial-gradient(circle at 24% 18%, rgba(255,255,255,0.45), transparent 29%), linear-gradient(104deg, rgba(190,173,255,0.34), rgba(106,90,174,0.12) 60%, rgba(65,239,225,0.16)); box-shadow: 0 0 24px rgba(167,139,250,0.26), inset 0 1px rgba(255,255,255,0.4); opacity: 0; pointer-events: none; animation: nav-lens-flash 540ms var(--ease-out); }
 
 .brand-lockup, .nav-links button, .nav-cta, .menu-toggle, .text-cta, .primary-cta { border: 0; background: transparent; color: inherit; }
 
-.brand-lockup { display: inline-flex; align-items: center; gap: 9px; font-family: "DM Mono", monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; }
+.brand-lockup { display: inline-flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: 999px; font-family: "DM Mono", monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; transition: color 180ms var(--ease-out), background 220ms var(--ease-out), box-shadow 220ms var(--ease-out); }
+.brand-lockup.is-active { background: linear-gradient(120deg, rgba(191,174,255,0.18), rgba(72,63,125,0.1)); box-shadow: inset 0 1px rgba(255,255,255,0.22), 0 0 20px rgba(167,139,250,0.12); }
 .brand-mark { width: 27px; height: 27px; object-fit: contain; filter: drop-shadow(0 0 13px rgba(167, 139, 250, 0.64)); }
 
 .nav-links { display: flex; align-items: center; gap: 2px; margin-left: auto; }
-.nav-links button, .nav-status { padding: 8px 11px; color: rgba(245, 244, 250, 0.72); font-family: "DM Mono", monospace; font-size: 9px; font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; transition: color 180ms var(--ease-out), background 180ms var(--ease-out); }
+.nav-links button, .nav-status { padding: 8px 11px; color: rgba(245, 244, 250, 0.72); font-family: "DM Mono", monospace; font-size: 9px; font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; transition: color 180ms var(--ease-out), background 180ms var(--ease-out), box-shadow 180ms var(--ease-out); }
 .nav-links button:hover { color: var(--pearl); background: rgba(255, 255, 255, 0.07); border-radius: 99px; }
+.nav-links button.is-active { position: relative; overflow: hidden; color: #ffffff; border-radius: 999px; background: linear-gradient(104deg, rgba(197,181,255,0.31), rgba(89,75,151,0.13) 62%, rgba(65,239,225,0.12)); box-shadow: inset 0 1px rgba(255,255,255,0.4), inset 0 -1px rgba(167,139,250,0.23), 0 0 18px rgba(167,139,250,0.16); }
+.nav-links button.is-active::before { position: absolute; top: 0; left: 15%; width: 70%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.92), rgba(167,139,250,0.66), transparent); box-shadow: 0 0 8px rgba(216,207,255,0.72); content: ""; animation: active-lens-reveal 380ms var(--ease-out); }
 
 .nav-actions { display: flex; align-items: center; gap: 8px; }
 .nav-status { display: inline-flex; align-items: center; gap: 7px; padding-left: 5px; }
@@ -375,6 +380,18 @@ footer span { white-space: nowrap; }
   footer { flex-direction: column; gap: 8px; padding: 0 3px; }
   footer span { white-space: normal; }
   .glass-nav, .ghost-panel { backdrop-filter: blur(9px) saturate(1.12); }
+  .nav-lens-flash { left: 12%; width: 95px; }
+}
+
+@keyframes nav-lens-flash {
+  0% { opacity: 0; transform: translateX(-36px) scaleX(0.52); }
+  38% { opacity: 0.92; }
+  100% { opacity: 0; transform: translateX(680px) scaleX(1.32); }
+}
+
+@keyframes active-lens-reveal {
+  0% { opacity: 0; transform: translateX(-12px) scaleX(0.44); }
+  100% { opacity: 1; transform: translateX(0) scaleX(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {

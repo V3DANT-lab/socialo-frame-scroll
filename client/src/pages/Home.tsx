@@ -14,6 +14,12 @@ const storySteps = [
   { number: "05", label: "Publish", text: "Move from an approved plan to a confident release without losing momentum." },
 ];
 
+const navSections = [
+  { id: "how-it-works", label: "Process" },
+  { id: "rewrite", label: "Rewrite" },
+  { id: "start", label: "Start plan" },
+];
+
 function drawCover(ctx: CanvasRenderingContext2D, image: HTMLImageElement, width: number, height: number) {
   const imageRatio = image.naturalWidth / image.naturalHeight;
   const canvasRatio = width / height;
@@ -44,6 +50,8 @@ export default function Home() {
   const lastReportedFrame = useRef(1);
   const [frameStatus, setFrameStatus] = useState(1);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("top");
+  const [navPulse, setNavPulse] = useState(0);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -85,12 +93,12 @@ export default function Home() {
     };
 
     const preloadWindow = (center: number, direction = 1) => {
-      const lead = direction >= 0 ? 42 : 14;
-      const trail = direction >= 0 ? 14 : 42;
+      const lead = direction >= 0 ? 96 : 38;
+      const trail = direction >= 0 ? 38 : 96;
       for (let index = center - trail; index <= center + lead; index += 1) cacheFrame(index);
 
       imageCache.current.forEach((image, key) => {
-        if (key < center - 60 || key > center + 80) {
+        if (key < center - 118 || key > center + 124) {
           image.src = "";
           imageCache.current.delete(key);
         }
@@ -112,7 +120,7 @@ export default function Home() {
     };
 
     const nearestReadyImage = (frame: number) => {
-      for (let offset = 0; offset < 12; offset += 1) {
+      for (let offset = 0; offset < 34; offset += 1) {
         const candidates = offset === 0 ? [frame] : [frame + offset, frame - offset];
         for (const candidate of candidates) {
           const image = imageCache.current.get(candidate);
@@ -124,7 +132,7 @@ export default function Home() {
 
     const renderFrame = () => {
       const distance = Math.abs(targetFrame.current - currentFrame.current);
-      const catchUp = distance > 28 ? 0.62 : distance > 10 ? 0.5 : 0.4;
+      const catchUp = distance > 54 ? 0.8 : distance > 24 ? 0.66 : distance > 8 ? 0.54 : 0.44;
       currentFrame.current = reducedMotion
         ? 80
         : currentFrame.current + (targetFrame.current - currentFrame.current) * catchUp;
@@ -138,7 +146,7 @@ export default function Home() {
         drawCover(ctx, selection.image, width, height);
         lastDrawnFrame.current = selection.frame;
         const nextStatus = selection.frame + 1;
-        if (Math.abs(nextStatus - lastReportedFrame.current) >= 4 || nextStatus === 1 || nextStatus === TOTAL_FRAMES) {
+        if (Math.abs(nextStatus - lastReportedFrame.current) >= 3 || nextStatus === 1 || nextStatus === TOTAL_FRAMES) {
           lastReportedFrame.current = nextStatus;
           setFrameStatus(nextStatus);
         }
@@ -164,7 +172,22 @@ export default function Home() {
     };
   }, []);
 
+  useEffect(() => {
+    const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-nav-section]"));
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((first, second) => second.intersectionRatio - first.intersectionRatio);
+      if (visible[0]) setActiveSection(visible[0].target.id);
+    }, { rootMargin: "-30% 0px -52% 0px", threshold: [0.1, 0.34, 0.58] });
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
   const scrollToStory = (id: string) => {
+    setActiveSection(id);
+    setNavPulse((pulse) => pulse + 1);
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
     setIsMenuOpen(false);
   };
@@ -172,14 +195,15 @@ export default function Home() {
   return (
     <main className="liquid-editorial">
       <header className="glass-nav" aria-label="Primary navigation">
-        <button className="brand-lockup" onClick={() => scrollToStory("top")} aria-label="Back to the top">
+        <span className="nav-lens-flash" key={navPulse} aria-hidden="true" />
+        <button className={activeSection === "top" ? "brand-lockup is-active" : "brand-lockup"} onClick={() => scrollToStory("top")} aria-label="Back to the top">
           <img src="/manus-storage/socialo-aperture-mark_2014faf7.png" alt="" className="brand-mark" />
           <span>Socialo</span>
         </button>
         <nav className={isMenuOpen ? "nav-links is-open" : "nav-links"} aria-label="Page sections">
-          <button onClick={() => scrollToStory("how-it-works")}>Process</button>
-          <button onClick={() => scrollToStory("rewrite")}>Rewrite</button>
-          <button onClick={() => scrollToStory("start")}>Start scan</button>
+          {navSections.map((section) => (
+            <button key={section.id} className={activeSection === section.id ? "is-active" : ""} onClick={() => scrollToStory(section.id)}>{section.label}</button>
+          ))}
         </nav>
         <div className="nav-actions">
           <span className="nav-status"><i /> Publishing flow</span>
@@ -188,7 +212,7 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="scroll-story" id="top" aria-label="Socialo product story">
+      <section className="scroll-story" aria-label="Socialo product story">
         <div className="frame-stage" aria-hidden="true">
           <canvas ref={canvasRef} className="frame-canvas" />
           <div className="frame-vignette" />
@@ -202,7 +226,7 @@ export default function Home() {
         </div>
 
         <div className="story-content">
-          <section className="story-step hero-step" aria-labelledby="hero-heading">
+          <section className="story-step hero-step" id="top" data-nav-section aria-labelledby="hero-heading">
             <div className="hero-copy ghost-panel">
               <div className="hero-brand-signature"><img src="/manus-storage/socialo-aperture-mark_2014faf7.png" alt="" /><span>S O C I A L O</span></div>
               <p className="eyebrow"><Sparkles size={13} /> Social publishing, in motion</p>
@@ -213,7 +237,7 @@ export default function Home() {
             <p className="hero-side-note">No black box. Every decision, comment, and publishing handoff stays visible while the work moves.</p>
           </section>
 
-          <section className="story-step process-step" id="how-it-works" aria-labelledby="process-heading">
+          <section className="story-step process-step" id="how-it-works" data-nav-section aria-labelledby="process-heading">
             <div className="process-intro ghost-panel">
               <p className="eyebrow">01—05 / The sequence</p>
               <h2 id="process-heading">From raw ideas to <span>published rhythm</span> in five steps.</h2>
@@ -228,7 +252,7 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="story-step rewrite-step" id="rewrite" aria-labelledby="rewrite-heading">
+          <section className="story-step rewrite-step" id="rewrite" data-nav-section aria-labelledby="rewrite-heading">
             <div className="rewrite-panel ghost-panel">
               <p className="eyebrow">A clearer signal</p>
               <h2 id="rewrite-heading">A publishing plan you can <span>actually use.</span></h2>
@@ -253,7 +277,7 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="story-step final-step" id="start" aria-labelledby="start-heading">
+          <section className="story-step final-step" id="start" data-nav-section aria-labelledby="start-heading">
             <div className="final-panel ghost-panel">
               <img src="/manus-storage/socialo-signal-field_67aed9a3.png" alt="Abstract social signals flowing through a dark field" className="signal-field" />
               <div className="final-content">
