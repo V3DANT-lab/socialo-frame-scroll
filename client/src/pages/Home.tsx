@@ -41,6 +41,7 @@ export default function Home() {
   const currentFrame = useRef(0);
   const targetFrame = useRef(0);
   const lastDrawnFrame = useRef(-1);
+  const lastReportedFrame = useRef(1);
   const [frameStatus, setFrameStatus] = useState(1);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -64,6 +65,8 @@ export default function Home() {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       lastDrawnFrame.current = -1;
     };
 
@@ -120,9 +123,11 @@ export default function Home() {
     };
 
     const renderFrame = () => {
+      const distance = Math.abs(targetFrame.current - currentFrame.current);
+      const catchUp = distance > 28 ? 0.62 : distance > 10 ? 0.5 : 0.4;
       currentFrame.current = reducedMotion
         ? 80
-        : currentFrame.current + (targetFrame.current - currentFrame.current) * 0.42;
+        : currentFrame.current + (targetFrame.current - currentFrame.current) * catchUp;
       const requestedFrame = Math.round(currentFrame.current);
       const selection = nearestReadyImage(requestedFrame);
       if (selection && selection.frame !== lastDrawnFrame.current) {
@@ -132,7 +137,11 @@ export default function Home() {
         ctx.fillRect(0, 0, width, height);
         drawCover(ctx, selection.image, width, height);
         lastDrawnFrame.current = selection.frame;
-        setFrameStatus(selection.frame + 1);
+        const nextStatus = selection.frame + 1;
+        if (Math.abs(nextStatus - lastReportedFrame.current) >= 4 || nextStatus === 1 || nextStatus === TOTAL_FRAMES) {
+          lastReportedFrame.current = nextStatus;
+          setFrameStatus(nextStatus);
+        }
       }
       animationId = window.requestAnimationFrame(renderFrame);
     };
@@ -184,6 +193,11 @@ export default function Home() {
           <canvas ref={canvasRef} className="frame-canvas" />
           <div className="frame-vignette" />
           <div className="frame-index"><span>Frame</span><strong>{String(frameStatus).padStart(3, "0")}</strong><em> / {TOTAL_FRAMES}</em></div>
+          <div className="sequence-rail" aria-hidden="true">
+            <span>Sequence</span>
+            <div className="sequence-track"><i style={{ transform: `scaleY(${frameStatus / TOTAL_FRAMES})` }} /></div>
+            <strong>{String(frameStatus).padStart(3, "0")}</strong>
+          </div>
           <div className="stage-edge-note">Scroll to direct the signal <ChevronDown size={14} /></div>
         </div>
 

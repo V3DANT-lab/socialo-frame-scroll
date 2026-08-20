@@ -76,3 +76,15 @@ The supplied 256-frame sequence opens with small glowing cyan and blue geometric
 - The product story is framed as a social publishing workflow for teams: planning, organizing, reviewing, and publishing with clarity.
 - Signal Lilac (`#A78BFA`) carries active states, frame position, the primary action, and the brand signature; cyan and teal remain ambient light within the supplied sequence only.
 - The first screen repeats the four-spark aperture mark and custom-spaced SOCIALO wordmark so the dark editorial setting is recognizably branded.
+
+## Aave Glass Study — Transferable Findings
+
+The reference treats glass as a **small, purposeful lens**, not as a uniform blurred layer. Its strongest cues are a subtle inner highlight, a delicate rim, restrained transparency, a low-amplitude color fringe, and an independent highlight surface that keeps controls legible over moving content. The article also favors glass elements that move cheaply: moving the lens region instead of regenerating its visual map during position changes, and keeping content live and interactive beneath the material.
+
+For Socialo, this translates into layered CSS glass rather than a full custom refraction shader: calibrated translucent gradients, fine rim-light pseudo-elements, isolated compositing layers, limited backdrop blur, and lilac light edges. The frame renderer remains independent from these overlays so its scroll-driven playback stays responsive.
+
+The Aave article explains its bespoke lens through an SVG `feDisplacementMap`, while the MDN reference confirms that primitive spatially displaces one image using pixel values from another. For this frame-heavy site, the adaptation will keep that **lens logic** as a visual metaphor rather than filter every animated pixel at runtime: the canvas continues to render only the frame sequence, and the interface glass relies on compositor-friendly opacity, transforms, carefully bounded blur, highlights, and edge chroma. Sources consulted: [Aave, Building Glass for the Web](https://aave.com/design/building-glass-for-the-web) and [MDN, feDisplacementMap](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feDisplacementMap).
+
+## Focused Aave-Inspired Adaptation
+
+Socialo’s navigation becomes a single **soft lens**: deep transparent material, a cool internal glow, a crisp outer rim, and a tiny lilac glint concentrated near the brand mark. Each editorial panel becomes a distinct glass object with a transparent core, a brighter upper-left specular edge, a faint violet-to-aqua chromatic seam, and deep shadow only where it separates from the animated field. Labels use thin DM Mono, body uses airy DM Sans, and headings move to Instrument Sans with lower weight and closer rhythm for a more elegant, intentional voice.
